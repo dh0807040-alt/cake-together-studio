@@ -15,4 +15,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Publish expects the output in dist; keep it there even outside the sandbox build.
+  nitro: { output: { dir: "dist", serverDir: "dist/server", publicDir: "dist/client" } },
 });
