@@ -41,6 +41,27 @@ import {
 import cake from "@/assets/whipped-cake.asset.json";
 
 const stickers = ["🎀", "💖", "⭐", "🌼", "🦋", "🍒", "🕯️", "✨"];
+
+function ChocolateIcon({ size = 17 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      data-testid="chocolate-icon"
+    >
+      <path d="M6 14V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10M6 8h12M12 3v11" />
+      <path d="m4 13 8 3 8-3v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+    </svg>
+  );
+}
+
 export default function CakeStudio() {
   const [session, setSession] = useState<CakeSession | null>(null);
   const [modal, setModal] = useState<"create" | "join" | "help" | null>(null);
@@ -511,14 +532,14 @@ function EditorLayout({
         <aside className="tool-panel">
           <div className="panel-title">
             <span>꾸미기 도구</span>
-            <Sparkles size={17} />
+            <ChocolateIcon size={17} />
           </div>
           <div className="tool-tabs">
             <button className={tab === "photo" ? "active" : ""} onClick={() => setTab("photo")}>
               <ImagePlus size={16} /> 사진
             </button>
             <button className={tab === "sticker" ? "active" : ""} onClick={() => setTab("sticker")}>
-              <Sparkles size={16} /> 장식
+              <ChocolateIcon size={16} /> 장식
             </button>
           </div>
           {tab === "photo" ? (

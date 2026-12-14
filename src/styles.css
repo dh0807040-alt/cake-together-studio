@@ -156,7 +156,7 @@
 }
 
 @theme inline {
-  --font-sans: "Pretendard", "Noto Sans KR", sans-serif;
+  --font-sans: "Jua", "Noto Sans KR", sans-serif;
   --color-rose: var(--rose);
   --color-lavender: var(--lavender);
   --color-sage: var(--sage);
