@@ -16,7 +16,6 @@ import {
   Link as LinkIcon,
   X,
   Check,
-  Heart,
   ImagePlus,
   MousePointer2,
   HelpCircle,
@@ -192,11 +191,6 @@ export default function CakeStudio() {
             <strong>둘이 만들면 두 배로 재밌게</strong>
             <p>초대 링크 하나로, 친구와 실시간 꾸미기</p>
           </div>
-          <div>
-            <Heart size={22} />
-            <strong>좋아하는 마음을 담아서</strong>
-            <p>완성한 케이크는 이미지로 간직해요</p>
-          </div>
         </section>
       </main>
       <footer>
@@ -239,8 +233,7 @@ export default function CakeStudio() {
                   <li>자동 저장된 케이크를 PNG로 간직해요.</li>
                 </ol>
                 <p className="fineprint">
-                  첫 배경 제거는 AI 다운로드로 시간이 걸릴 수 있어요. PNG·JPG·WEBP, 최대 10MB를
-                  지원해요.
+                  PNG·JPG·WEBP, 최대 10MB를 지원해요.
                 </p>
                 <button className="primary-button full" onClick={() => setModal(null)}>
                   알겠어요!
@@ -443,7 +436,7 @@ function EditorLayout({
       items
         .filter((i) => i.path && !images[i.id])
         .map(async (i) => {
-          const url = await readPhoto(i.path!, session);
+          const url = readPhoto(i.path!);
           if (!cancelled) setImages((d) => ({ ...d, [i.id]: url }));
         }),
     ).catch(() => setNotice("사진을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요."));
@@ -474,7 +467,7 @@ function EditorLayout({
       const id = crypto.randomUUID();
       setBusy("사진을 케이크에 꽂고 있어요…");
       const path = await uploadPhoto(blob, session, id);
-      const src = await readPhoto(path, session);
+      const src = readPhoto(path);
       setImages((d) => ({ ...d, [id]: src }));
       const item: CakeItem = {
         id,
@@ -646,7 +639,6 @@ function EditorLayout({
                 <Sparkles size={16} />
                 <span>
                   <strong>{autoRemove ? "배경은 자동으로 지워져요" : "원본 사진으로 올려요"}</strong>
-                  <small>배경 제거에 실패해도 원본 사진과 막대는 올라가요.</small>
                 </span>
               </div>
               {photoWarning && <p className="photo-warning" role="status">{photoWarning}</p>}
@@ -661,9 +653,6 @@ function EditorLayout({
             </div>
           )}
           <div className="panel-divider" />
-          <h3 className="mini-title">
-            내가 올린 사진 <span>{items.filter((i) => i.kind === "photo").length}</span>
-          </h3>
           {items.length ? (
             <div className="item-list">
               {items.map((i, n) => (
@@ -691,13 +680,6 @@ function EditorLayout({
               </p>
             </div>
           )}
-          <div className="tool-tip">
-            <span>💡</span>
-            <p>
-              배경이 단순한 사진이면
-              <br />더 깔끔하게 잘려요!
-            </p>
-          </div>
         </aside>
         <section className="canvas-panel">
           <div className="canvas-top">
@@ -893,9 +875,6 @@ function EditorLayout({
         </section>
         <aside className="guide-panel">
           <div className="friend-card">
-            <span className="friend-icon">
-              <Users size={24} />
-            </span>
             <h3>{session ? "함께 만드는 중!" : "같이 만들면 더 즐거워요"}</h3>
             <p>
               {session ? "친구에게 초대 링크를 보내주세요." : "나의 최애와 친구의 최애가 만나면?"}
@@ -947,7 +926,6 @@ function EditorLayout({
               ["사진 올리기", "좋아하는 사진을 업로드해요."],
               ["누끼 & 막대는 자동으로", "배경 제거 후 토퍼가 뚝딱!"],
               ["케이크 위에 콕!", "사진을 끌어 원하는 곳에 꽂아요."],
-              ["함께 만들고, 간직하기", "친구와 꾸미고 이미지로 저장해요."],
             ].map(([title, desc], n) => (
               <div className="how-step" key={title}>
                 <span>{n + 1}</span>
@@ -957,12 +935,6 @@ function EditorLayout({
                 </div>
               </div>
             ))}
-          </div>
-          <div className="little-message">
-            취향이 달라도 괜찮아.
-            <br />
-            <strong>케이크 위에서는 다 가능하니까!</strong>
-            <span>♡</span>
           </div>
           {session && (
             <>

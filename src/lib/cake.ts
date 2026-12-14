@@ -90,16 +90,25 @@ export async function photoBackground(
   progress("AI를 준비하고 있어요 · 처음에는 조금 걸려요");
   try {
     const { removeBackground } = await import("@imgly/background-removal");
-    return await removeBackground(blob, {
-      model: "isnet_quint8",
-      device: "cpu",
-      progress: (key, current, total) =>
-        progress(
-          key.includes("fetch")
-            ? `AI 준비 중 ${Math.round((current / total) * 100)}%`
-            : "사진의 배경을 지우고 있어요…",
-        ),
-    });
+    // 저사양 기기에서 누끼 모델이 멈추거나 메모리 오류로 실패할 수 있어 45초 안에 끝내지 못하면 원본으로 대체한다.
+    const timedOut = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("background removal timed out")), 45000),
+    );
+    const result = await Promise.race([
+      removeBackground(blob, {
+        model: "isnet_quint8",
+        device: "cpu",
+        progress: (key, current, total) =>
+          progress(
+            key.includes("fetch")
+              ? `AI 준비 중 ${Math.round((current / total) * 100)}%`
+              : "사진의 배경을 지우고 있어요…",
+          ),
+      }),
+      timedOut,
+    ]);
+    if (!(result instanceof Blob)) return blob;
+    return result;
   } catch {
     onFallback?.();
     progress("배경 제거를 건너뛰고 원본 사진을 올리고 있어요…");
@@ -161,16 +170,10 @@ export async function uploadPhoto(blob: Blob, session: CakeSession, id: string):
   if (error) throw new Error("사진을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
   return path;
 }
-export async function readPhoto(path: string, session: CakeSession): Promise<string> {
-  // Per-request capability header keeps the shared generated client and never persists room credentials globally.
-  const url = import.meta.env["VITE_SUPABASE_URL"];
-  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  const response = await fetch(`${url}/storage/v1/object/sign/cake-toppers/${path}`, {
-    method: "POST",
-    headers: { apikey: key, "Content-Type": "application/json", "x-cake-token": session.token },
-    body: JSON.stringify({ expiresIn: 3600 }),
-  });
-  if (!response.ok) throw new Error("사진을 불러오지 못했어요. 다시 연결해 주세요.");
-  const data = z.object({ signedURL: z.string() }).parse(await response.json());
-  return `${url}/storage/v1${data.signedURL}`;
+// 사진 경로는 방·아이템마다 무작위 uuid라 추측이 불가능해, 공개 URL로 바로 읽는다
+// (호스팅 스토리지는 다운로드 요청의 커스텀 헤더를 RLS에 전달하지 않는 알려진 제한이 있다).
+export function readPhoto(path: string): string {
+  const { data } = supabase.storage.from("cake-toppers").getPublicUrl(path);
+  if (!data.publicUrl) throw new Error("사진을 불러오지 못했어요. 다시 연결해 주세요.");
+  return data.publicUrl;
 }
