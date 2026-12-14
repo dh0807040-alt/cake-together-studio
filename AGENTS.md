@@ -36,3 +36,4 @@ use the editor.
 - Store photos privately in cake-toppers with per-request capability headers; never put image blobs in browser persistence.
 - Broadcast only an empty change notification on room topics and refetch capability-authorized state; never broadcast private photo or nickname content.
 - Load web fonts through root head links and apply them through the shared font token, keeping the studio and its controls typographically consistent.
+- Keep pre-room photo selections in transient React state and consume them once after room creation; never discard a selected or dropped file when opening nickname entry.

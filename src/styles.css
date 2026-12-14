@@ -156,7 +156,8 @@
 }
 
 @theme inline {
-  --font-sans: "Jua", "Noto Sans KR", sans-serif;
+  --font-sans: "Noto Sans KR", sans-serif;
+  --font-display: "Jua", "Noto Sans KR", sans-serif;
   --color-rose: var(--rose);
   --color-lavender: var(--lavender);
   --color-sage: var(--sage);
@@ -164,10 +165,10 @@
 :root {
   --background: oklch(0.985 0.008 65);
   --foreground: oklch(0.34 0.035 340);
-  --primary: oklch(0.66 0.13 354);
+  --primary: oklch(0.54 0.14 354);
   --primary-foreground: oklch(1 0 0);
   --muted: oklch(0.96 0.012 340);
-  --muted-foreground: oklch(0.6 0.025 335);
+  --muted-foreground: oklch(0.47 0.025 335);
   --border: oklch(0.92 0.016 340);
   --rose: oklch(0.94 0.028 355);
   --lavender: oklch(0.94 0.028 295);
@@ -181,6 +182,15 @@ body {
   font-family: var(--font-sans);
   margin: 0;
   font-size: 14px;
+  line-height: 1.65;
+}
+.brand,
+.intro h1,
+.panel-title,
+.friend-card h3,
+.modal h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 button,
 input {
@@ -238,7 +248,7 @@ input:focus-visible {
 }
 .brand-sub {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   font-weight: 500;
   color: var(--muted-foreground);
@@ -288,7 +298,7 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--primary);
   border: 1px solid var(--border);
@@ -308,7 +318,7 @@ input:focus-visible {
 }
 .intro p {
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.9;
   margin: 0;
 }
@@ -331,7 +341,7 @@ input:focus-visible {
   color: var(--primary);
 }
 .workspace-pill {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--primary);
   background: var(--rose);
@@ -340,7 +350,7 @@ input:focus-visible {
   margin-left: 4px;
 }
 .save-state {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   display: flex;
   align-items: center;
@@ -369,7 +379,7 @@ input:focus-visible {
 .panel-title {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   align-items: center;
 }
@@ -390,7 +400,7 @@ input:focus-visible {
   justify-content: center;
   gap: 6px;
   flex: 1;
-  font-size: 11px;
+  font-size: 14px;
   border: 0;
   background: none;
   color: var(--muted-foreground);
@@ -423,10 +433,10 @@ input:focus-visible {
   margin-bottom: 14px;
 }
 .upload-zone strong {
-  font-size: 11px;
+  font-size: 14px;
 }
 .upload-zone p {
-  font-size: 9px;
+  font-size: 14px;
   color: var(--muted-foreground);
   margin: 8px 0 14px;
 }
@@ -440,11 +450,11 @@ input:focus-visible {
   border: 0;
   border-radius: 8px;
   padding: 10px 18px;
-  font-size: 11px;
+  font-size: 14px;
   box-shadow: 0 4px 9px color-mix(in oklch, var(--primary) 14%, transparent);
 }
 .upload-zone small {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 12px;
 }
@@ -456,12 +466,12 @@ input:focus-visible {
   color: var(--primary);
 }
 .ai-note strong {
-  font-size: 9px;
+  font-size: 14px;
   display: block;
   font-weight: 600;
 }
 .ai-note small {
-  font-size: 8px;
+  font-size: 14px;
   color: var(--muted-foreground);
   display: block;
   margin-top: 5px;
@@ -472,13 +482,13 @@ input:focus-visible {
   margin: 5px 0 18px;
 }
 .mini-title {
-  font-size: 11px;
+  font-size: 14px;
   display: flex;
   gap: 7px;
   margin: 0;
 }
 .mini-title span {
-  font-size: 9px;
+  font-size: 12px;
   border-radius: 5px;
   padding: 1px 5px;
   background: var(--secondary);
@@ -496,7 +506,7 @@ input:focus-visible {
   opacity: 0.45;
 }
 .empty-photos p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
   text-align: center;
   margin-top: 9px;
@@ -511,7 +521,7 @@ input:focus-visible {
   padding: 9px 10px;
 }
 .tool-tip p {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--muted-foreground);
   margin: 0;
@@ -528,7 +538,7 @@ input:focus-visible {
   display: flex;
   justify-content: space-between;
   padding: 17px 18px;
-  font-size: 10px;
+  font-size: 12px;
   align-items: center;
   z-index: 1;
 }
@@ -548,7 +558,7 @@ input:focus-visible {
   border: 1px solid var(--border);
   padding: 5px 9px;
   border-radius: 20px;
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .cake-stage {
@@ -599,7 +609,7 @@ input:focus-visible {
   align-items: center;
   gap: 5px;
   justify-content: center;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin: auto 10px 18px;
   z-index: 2;
@@ -632,7 +642,7 @@ input:focus-visible {
   margin: 0 0 9px;
 }
 .friend-card p {
-  font-size: 9px;
+  font-size: 14px;
   color: var(--muted-foreground);
   line-height: 1.8;
   margin: 0 0 15px;
@@ -648,7 +658,7 @@ input:focus-visible {
   background: var(--primary);
   color: var(--primary-foreground);
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   box-shadow: 0 4px 12px color-mix(in oklch, var(--primary) 15%, transparent);
 }
@@ -667,13 +677,13 @@ input:focus-visible {
   width: 100%;
   border-radius: 8px;
   padding: 10px 3px;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 8px;
   color: var(--foreground);
 }
 .no-signup {
   display: block;
-  font-size: 8px;
+  font-size: 14px;
   color: var(--muted-foreground);
   margin-top: 12px;
 }
@@ -704,16 +714,16 @@ input:focus-visible {
   width: 21px;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 .how-step strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .how-step p {
   margin: 4px 0 0;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted-foreground);
 }
@@ -722,7 +732,7 @@ input:focus-visible {
   border-top: 1px dashed var(--border);
   padding: 19px 5px 0;
   text-align: center;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.9;
   color: var(--muted-foreground);
 }
@@ -759,11 +769,11 @@ input:focus-visible {
   font-size: 24px;
 }
 .bottom-notes strong {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 .bottom-notes p {
-  font-size: 9px;
+  font-size: 14px;
   color: var(--muted-foreground);
   margin: 6px 0 0;
 }
@@ -774,7 +784,7 @@ footer {
   border-top: 1px solid var(--border);
   padding: 24px 5%;
   color: var(--muted-foreground);
-  font-size: 9px;
+  font-size: 12px;
 }
 footer > span:first-child {
   font-weight: 700;
@@ -818,7 +828,7 @@ footer > span:first-child {
   margin: 16px 0;
 }
 .modal-desc {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted-foreground);
   text-align: center;
   margin-bottom: 24px;
@@ -850,7 +860,7 @@ footer > span:first-child {
   line-height: 2.2;
 }
 .fineprint {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
   color: var(--muted-foreground);
 }
@@ -867,7 +877,7 @@ footer > span:first-child {
   background: var(--rose);
   border-radius: 10px;
   margin-top: 15px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .notice button {
   border: 0;
@@ -952,7 +962,7 @@ footer > span:first-child {
   box-shadow: 0 5px 20px color-mix(in oklch, var(--foreground) 10%, transparent);
 }
 .selection-tools label {
-  font-size: 8px;
+  font-size: 12px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -998,7 +1008,7 @@ footer > span:first-child {
   border-radius: 8px;
   padding: 7px;
   margin: 7px 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .item-list button.selected {
   border-color: var(--primary);
@@ -1017,7 +1027,7 @@ footer > span:first-child {
   gap: 8px;
   align-items: center;
   margin: 10px 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .member-list > span {
   display: flex;
@@ -1035,7 +1045,7 @@ footer > span:first-child {
   background: var(--lavender);
   height: 22px;
   width: 22px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .room-code {
   display: flex;
@@ -1044,7 +1054,7 @@ footer > span:first-child {
   justify-content: center;
   background: none;
   border: 0;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin: 10px auto 0;
 }
@@ -1058,14 +1068,14 @@ footer > span:first-child {
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--lavender);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 12px;
 }
 .leave-button {
   width: 100%;
   background: none;
   border: 0;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 12px;
   color: var(--muted-foreground);
 }
@@ -1126,11 +1136,11 @@ footer > span:first-child {
     height: 38px;
   }
   .brand-sub {
-    font-size: 8px;
+    font-size: 12px;
   }
   .help-button {
     padding: 8px 10px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 4px;
   }
   .main-content {
@@ -1145,14 +1155,14 @@ footer > span:first-child {
     margin: 14px 0 11px;
   }
   .intro p {
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1.8;
   }
   .mobile-break {
     display: block;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     padding: 6px 11px;
   }
   .workspace-title {
@@ -1160,12 +1170,12 @@ footer > span:first-child {
     gap: 5px;
   }
   .workspace-pill {
-    font-size: 7px;
+    font-size: 12px;
     padding: 4px 6px;
     margin: 0;
   }
   .save-state {
-    font-size: 8px;
+    font-size: 12px;
     max-width: 112px;
   }
   .workspace {
@@ -1184,7 +1194,7 @@ footer > span:first-child {
     min-height: 330px;
   }
   .canvas-bottom {
-    font-size: 9px;
+    font-size: 12px;
     margin-top: 3px;
   }
   .cake-image {
@@ -1211,19 +1221,19 @@ footer > span:first-child {
     margin-bottom: 6px;
   }
   .friend-card p {
-    font-size: 10px;
+    font-size: 14px;
     margin-bottom: 12px;
   }
   .primary-button {
-    font-size: 12px;
+    font-size: 14px;
     padding: 12px;
   }
   .join-button {
-    font-size: 11px;
+    font-size: 14px;
     padding: 11px;
   }
   .no-signup {
-    font-size: 9px;
+    font-size: 14px;
   }
   .how-to,
   .little-message {
@@ -1243,27 +1253,27 @@ footer > span:first-child {
     margin: 0;
   }
   .upload-zone strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .upload-zone p {
-    font-size: 10px;
+    font-size: 14px;
     margin: 4px 0;
   }
   .upload-button {
     grid-column: span 2;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .upload-zone small {
     grid-column: span 2;
     text-align: center;
-    font-size: 9px;
+    font-size: 12px;
   }
   .ai-note strong {
-    font-size: 10px;
+    font-size: 14px;
   }
   .ai-note small {
-    font-size: 9px;
+    font-size: 14px;
   }
   .empty-photos {
     min-height: 110px;
@@ -1275,10 +1285,10 @@ footer > span:first-child {
     display: none;
   }
   .tool-tip p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .mini-title {
-    font-size: 12px;
+    font-size: 14px;
   }
   .bottom-notes {
     grid-template-columns: 1fr;
@@ -1292,15 +1302,15 @@ footer > span:first-child {
     border: 0;
   }
   .bottom-notes strong {
-    font-size: 11px;
+    font-size: 14px;
   }
   .bottom-notes p {
-    font-size: 10px;
+    font-size: 14px;
   }
   footer {
     padding: 20px;
     flex-wrap: wrap;
-    font-size: 8px;
+    font-size: 12px;
   }
   footer > span:last-child {
     width: 100%;
@@ -1321,7 +1331,7 @@ footer > span:first-child {
     padding: 5px;
   }
   .notice {
-    font-size: 11px;
+    font-size: 14px;
   }
   .canvas-panel .react-transform-wrapper {
     flex: 1;

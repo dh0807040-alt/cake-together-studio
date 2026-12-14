@@ -69,6 +69,7 @@ export default function CakeStudio() {
   const [code, setCode] = useState("");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
   useEffect(() => {
     setReady(true);
     const incoming = new URLSearchParams(location.search).get("room");
@@ -155,11 +156,21 @@ export default function CakeStudio() {
               </div>
             }
           >
-            <RoomEditor session={session} onLeave={() => void leave()} />
+            <RoomEditor
+              session={session}
+              onLeave={() => void leave()}
+              pendingPhoto={pendingPhoto}
+              onPhotoConsumed={() => setPendingPhoto(null)}
+            />
           </Suspense>
         ) : (
           <EditorLayout
             session={null}
+            onPhotoRequested={(file) => {
+              setPendingPhoto(file);
+              setError("");
+              setModal("create");
+            }}
             onCreate={() => {
               setError("");
               setModal("create");
@@ -243,6 +254,9 @@ export default function CakeStudio() {
                 }}
               >
                 <p className="modal-desc">회원가입 없이, 닉네임만 있으면 준비 끝!</p>
+                {pendingPhoto && (
+                  <p className="modal-desc">사진을 골랐어요! 닉네임을 입력하면 케이크에 바로 올려드려요.</p>
+                )}
                 <label>
                   내 닉네임
                   <input
@@ -291,7 +305,12 @@ export default function CakeStudio() {
     </div>
   );
 }
-function RoomEditor({ session, onLeave }: { session: CakeSession; onLeave: () => void }) {
+function RoomEditor({ session, onLeave, pendingPhoto, onPhotoConsumed }: {
+  session: CakeSession;
+  onLeave: () => void;
+  pendingPhoto: File | null;
+  onPhotoConsumed: () => void;
+}) {
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(roomQuery(session));
   const [drafts, setDrafts] = useState<Record<string, CakeItem | null>>({});
@@ -362,6 +381,8 @@ function RoomEditor({ session, onLeave }: { session: CakeSession; onLeave: () =>
       saving={save.isPending}
       error={error}
       onLeave={onLeave}
+      pendingPhoto={pendingPhoto}
+      onPhotoConsumed={onPhotoConsumed}
     />
   );
 }
@@ -375,6 +396,9 @@ function EditorLayout({
   saving = false,
   error = "",
   onLeave,
+  pendingPhoto = null,
+  onPhotoConsumed,
+  onPhotoRequested,
 }: {
   session: CakeSession | null;
   items?: CakeItem[];
@@ -385,6 +409,9 @@ function EditorLayout({
   saving?: boolean;
   error?: string;
   onLeave?: () => void;
+  pendingPhoto?: File | null;
+  onPhotoConsumed?: () => void;
+  onPhotoRequested?: (file: File) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState("photo");
@@ -395,6 +422,7 @@ function EditorLayout({
   const [copied, setCopied] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const startedPhoto = useRef<File | null>(null);
   const drag = useRef<{
     id: string;
     x: number;
@@ -424,7 +452,10 @@ function EditorLayout({
     setExportBlob(null);
   }, [items]);
   async function upload(file: File) {
-    if (!session) return;
+    if (!session) {
+      onPhotoRequested?.(file);
+      return;
+    }
     setNotice("");
     setBusy("사진을 준비하고 있어요…");
     try {
@@ -458,6 +489,12 @@ function EditorLayout({
       if (input.current) input.current.value = "";
     }
   }
+  useEffect(() => {
+    if (!session || !pendingPhoto || startedPhoto.current === pendingPhoto) return;
+    startedPhoto.current = pendingPhoto;
+    void upload(pendingPhoto);
+    onPhotoConsumed?.();
+  }, [session, pendingPhoto]);
   function addSticker(src: string) {
     if (!session) {
       onCreate?.();
@@ -550,10 +587,7 @@ function EditorLayout({
                 onDrop={(e) => {
                   e.preventDefault();
                   const file = e.dataTransfer.files[0];
-                  if (file) {
-                    if (session) void upload(file);
-                    else onCreate?.();
-                  }
+                  if (file) void upload(file);
                 }}
               >
                 <span className="upload-icon">
@@ -564,11 +598,13 @@ function EditorLayout({
                 <button
                   className="upload-button"
                   disabled={!!busy}
-                  onClick={() => (session ? input.current?.click() : onCreate?.())}
+                  onClick={() => input.current?.click()}
                 >
                   <Plus size={16} /> 사진 업로드
                 </button>
                 <small>PNG, JPG, WEBP · 최대 10MB</small>
+                {!session && <small>사진 선택 후 닉네임을 입력하면 바로 시작해요.</small>}
+                {busy && <p className="upload-progress" role="status">{busy}</p>}
                 <ClientOnly>
                   <input
                     ref={input}
