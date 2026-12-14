@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Cake studio
+- Keep the main studio at src/routes/index.tsx, UI in src/components/cake-studio.tsx, and validated editor models in src/lib/cake.ts so routing stays separate from editor state.
+- Treat the photo and stick as one pointer-editable DOM object; use the same normalized 600-unit coordinates on mobile and desktop.
+- Room RPCs verify unguessable membership tokens and enforce two active members transactionally; never expose membership rows or tokens through public table reads.
+- Store photos privately in cake-toppers with per-request capability headers; never put image blobs in browser persistence.
+- Broadcast only an empty change notification on room topics and refetch capability-authorized state; never broadcast private photo or nickname content.

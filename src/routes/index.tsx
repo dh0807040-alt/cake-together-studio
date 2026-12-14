@@ -1,23 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import CakeStudio from "@/components/cake-studio";
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "가능충 케이크 · 최애를 케이크 위에" },
+      {
+        name: "description",
+        content: "사진을 올리고 친구와 실시간으로 꾸미는 세상에 하나뿐인 딸기 케이크.",
+      },
+      { property: "og:title", content: "가능충 케이크" },
+      {
+        property: "og:description",
+        content: "좋아하는 모든 것을, 케이크 위에. 친구와 함께 꾸며요.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: CakeStudio,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}

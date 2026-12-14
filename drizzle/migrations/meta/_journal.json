@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797224787904,
+      "tag": "0000_cake_collaboration",
+      "breakpoints": true
+    }
+  ]
+}
