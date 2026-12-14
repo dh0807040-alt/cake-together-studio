@@ -416,6 +416,9 @@ function EditorLayout({
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState("photo");
   const [busy, setBusy] = useState("");
+  const [autoRemove, setAutoRemove] = useState(true);
+  const [photoWarning, setPhotoWarning] = useState("");
+  const uploading = useRef(false);
   const [notice, setNotice] = useState("");
   const [images, setImages] = useState<Record<string, string>>({});
   const [exportBlob, setExportBlob] = useState<Blob | null>(null);
@@ -456,10 +459,18 @@ function EditorLayout({
       onPhotoRequested?.(file);
       return;
     }
+    if (uploading.current) return;
+    uploading.current = true;
     setNotice("");
     setBusy("사진을 준비하고 있어요…");
     try {
-      const blob = await photoBlob(file, setBusy);
+      const blob = await photoBlob(file, setBusy, {
+        removeBackground: autoRemove,
+        onFallback: () => {
+          setAutoRemove(false);
+          setPhotoWarning("이 기기에서 배경 제거를 완료하지 못해 원본 사진으로 올렸어요. 자동 배경 제거를 껐습니다.");
+        },
+      });
       const id = crypto.randomUUID();
       setBusy("사진을 케이크에 꽂고 있어요…");
       const path = await uploadPhoto(blob, session, id);
@@ -485,6 +496,7 @@ function EditorLayout({
           : "사진 처리에 실패했어요. 다른 사진으로 다시 시도해 주세요.",
       );
     } finally {
+      uploading.current = false;
       setBusy("");
       if (input.current) input.current.value = "";
     }
@@ -603,6 +615,16 @@ function EditorLayout({
                   <Plus size={16} /> 사진 업로드
                 </button>
                 <small>PNG, JPG, WEBP · 최대 10MB</small>
+                <label className="background-choice">
+                  <input
+                    type="checkbox"
+                    checked={autoRemove}
+                    disabled={!!busy}
+                    onChange={(e) => setAutoRemove(e.target.checked)}
+                  />
+                  자동 배경 제거
+                </label>
+                <small>끄면 배경이 있는 원본 사진으로 올려요.</small>
                 {!session && <small>사진 선택 후 닉네임을 입력하면 바로 시작해요.</small>}
                 {busy && <p className="upload-progress" role="status">{busy}</p>}
                 <ClientOnly>
@@ -623,10 +645,11 @@ function EditorLayout({
               <div className="ai-note">
                 <Sparkles size={16} />
                 <span>
-                  <strong>배경은 자동으로 지워져요</strong>
-                  <small>AI가 누끼를 따고 막대까지 붙여드려요.</small>
+                  <strong>{autoRemove ? "배경은 자동으로 지워져요" : "원본 사진으로 올려요"}</strong>
+                  <small>배경 제거에 실패해도 원본 사진과 막대는 올라가요.</small>
                 </span>
               </div>
+              {photoWarning && <p className="photo-warning" role="status">{photoWarning}</p>}
             </>
           ) : (
             <div className="sticker-grid">

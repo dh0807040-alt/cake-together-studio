@@ -46,7 +46,9 @@ describe("Photo selection before creating a cake", () => {
       expect(photoBlob).not.toHaveBeenCalled();
       fireEvent.change(await screen.findByLabelText("내 닉네임"), { target: { value: "친구" } });
       fireEvent.click(screen.getByRole("button", { name: "케이크 만들고 시작하기" }));
-      await waitFor(() => expect(photoBlob).toHaveBeenCalledWith(file, expect.any(Function)));
+      await waitFor(() => expect(photoBlob).toHaveBeenCalledWith(file, expect.any(Function), {
+        removeBackground: true, onFallback: expect.any(Function),
+      }));
       expect(photoBlob).toHaveBeenCalledTimes(1);
     });
   }

@@ -48,13 +48,17 @@ export function reorderItem(item: CakeItem, items: CakeItem[], front: boolean): 
   const layers = items.map((i) => i.layer);
   return { ...item, layer: front ? Math.max(0, ...layers) + 1 : Math.min(0, ...layers) - 1 };
 }
-export async function photoBlob(file: File, progress: (s: string) => void): Promise<Blob> {
+export async function photoBlob(
+  file: File,
+  progress: (s: string) => void,
+  options: { removeBackground?: boolean; onFallback?: () => void } = {},
+): Promise<Blob> {
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
     throw new Error("PNG, JPG, WEBP 사진을 선택해 주세요.");
   if (file.size > 10 * 1024 * 1024) throw new Error("10MB 이하의 사진을 선택해 주세요.");
   const bitmap = await createImageBitmap(file);
   const c = document.createElement("canvas");
-  const ratio = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+  const ratio = Math.min(1, 768 / Math.max(bitmap.width, bitmap.height));
   c.width = Math.round(bitmap.width * ratio);
   c.height = Math.round(bitmap.height * ratio);
   const ctx = c.getContext("2d");
@@ -72,11 +76,21 @@ export async function photoBlob(file: File, progress: (s: string) => void): Prom
   const blob = await new Promise<Blob>((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error("사진 변환에 실패했어요."))), "image/png"),
   );
-  if (transparent) return trimPhoto(blob);
+  c.width = 0;
+  c.height = 0;
+  if (transparent || options.removeBackground === false) return trimPhoto(blob);
+  return trimPhoto(await photoBackground(blob, progress, options.onFallback));
+}
+
+export async function photoBackground(
+  blob: Blob,
+  progress: (s: string) => void,
+  onFallback?: () => void,
+): Promise<Blob> {
   progress("AI를 준비하고 있어요 · 처음에는 조금 걸려요");
-  const { removeBackground } = await import("@imgly/background-removal");
-  return trimPhoto(
-    await removeBackground(blob, {
+  try {
+    const { removeBackground } = await import("@imgly/background-removal");
+    return await removeBackground(blob, {
       model: "isnet_quint8",
       device: "cpu",
       progress: (key, current, total) =>
@@ -85,8 +99,12 @@ export async function photoBlob(file: File, progress: (s: string) => void): Prom
             ? `AI 준비 중 ${Math.round((current / total) * 100)}%`
             : "사진의 배경을 지우고 있어요…",
         ),
-    }),
-  );
+    });
+  } catch {
+    onFallback?.();
+    progress("배경 제거를 건너뛰고 원본 사진을 올리고 있어요…");
+    return blob;
+  }
 }
 async function trimPhoto(blob: Blob): Promise<Blob> {
   const image = await createImageBitmap(blob);
