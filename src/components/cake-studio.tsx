@@ -460,8 +460,7 @@ function EditorLayout({
       const blob = await photoBlob(file, setBusy, {
         removeBackground: autoRemove,
         onFallback: () => {
-          setAutoRemove(false);
-          setPhotoWarning("이 기기에서 배경 제거를 완료하지 못해 원본 사진으로 올렸어요. 자동 배경 제거를 껐습니다.");
+          setPhotoWarning("이 사진은 배경을 지우지 못해 원본으로 올렸어요. 인물이나 물체가 가운데에 크게 나온 사진으로 다시 시도해 보세요.");
         },
       });
       const id = crypto.randomUUID();

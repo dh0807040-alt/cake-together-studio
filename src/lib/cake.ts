@@ -82,33 +82,56 @@ export async function photoBlob(
   return trimPhoto(await photoBackground(blob, progress, options.onFallback));
 }
 
+/** 메모리가 적은 기기(휴대폰·태블릿)인지 추정한다. 큰 AI 모델은 이런 기기에서 메모리 부족으로 멈춘다. */
+export function isLowMemoryDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const mobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent) ||
+    (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+  return mobile || (nav.deviceMemory ?? 8) <= 4;
+}
+
+function withTimeout<T>(task: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    task,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timed out")), ms)),
+  ]);
+}
+
 export async function photoBackground(
   blob: Blob,
   progress: (s: string) => void,
   onFallback?: () => void,
 ): Promise<Blob> {
-  progress("AI를 준비하고 있어요 · 처음에는 조금 걸려요");
+  // 1) 컴퓨터: 고화질 모델 먼저 시도
+  if (!isLowMemoryDevice()) {
+    progress("AI를 준비하고 있어요 · 처음에는 조금 걸려요");
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const result = await withTimeout(
+        removeBackground(blob, {
+          model: "isnet_quint8",
+          device: "cpu",
+          progress: (key, current, total) =>
+            progress(
+              key.includes("fetch")
+                ? `AI 준비 중 ${Math.round((current / total) * 100)}%`
+                : "사진의 배경을 지우고 있어요…",
+            ),
+        }),
+        45000,
+      );
+      if (result instanceof Blob) return result;
+    } catch {
+      // 메모리 부족 등으로 실패하면 가벼운 모델로 넘어간다
+    }
+  }
+  // 2) 휴대폰 또는 1)이 실패했을 때: 가벼운 모델
+  progress("사진의 배경을 지우고 있어요…");
   try {
-    const { removeBackground } = await import("@imgly/background-removal");
-    // 저사양 기기에서 누끼 모델이 멈추거나 메모리 오류로 실패할 수 있어 45초 안에 끝내지 못하면 원본으로 대체한다.
-    const timedOut = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("background removal timed out")), 45000),
-    );
-    const result = await Promise.race([
-      removeBackground(blob, {
-        model: "isnet_quint8",
-        device: "cpu",
-        progress: (key, current, total) =>
-          progress(
-            key.includes("fetch")
-              ? `AI 준비 중 ${Math.round((current / total) * 100)}%`
-              : "사진의 배경을 지우고 있어요…",
-          ),
-      }),
-      timedOut,
-    ]);
-    if (!(result instanceof Blob)) return blob;
-    return result;
+    const { lightCutout } = await import("./light-cutout");
+    return await withTimeout(lightCutout(blob), 30000);
   } catch {
     onFallback?.();
     progress("배경 제거를 건너뛰고 원본 사진을 올리고 있어요…");
